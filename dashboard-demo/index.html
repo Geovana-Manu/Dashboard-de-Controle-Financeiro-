@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Controle Financeiro · Demo</title>
+  <link rel="shortcut icon" href="img/logo.png" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════ DEMO BANNER ════════════════════════ -->
+  <div class="demo-banner">
+    Versão Demonstração
+  </div>
+
+  <!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="brand-dot"></span>
+        <h1 class="brand-name">Dashboard de Controle Financeiro</h1>
+      </div>
+      <div class="header-right">
+        <span class="header-date" id="headerDate"></span>
+        <button class="btn-refresh" id="btnRefresh" title="Atualizar dados">
+          <svg class="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          <span>Atualizar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ MAIN ════════════════════════════════ -->
+  <main class="main">
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Carregando dados…</p>
+    </div>
+
+    <!-- ── KPI Cards ── -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+
+      <div class="card kpi-card" id="cardSaldo">
+        <div class="card-label">Saldo Atual</div>
+        <div class="card-value" id="valSaldo">R$ 0,00</div>
+        <div class="card-badge neutral" id="badgeSaldo">—</div>
+      </div>
+
+      <div class="card kpi-card" id="cardEntradas">
+        <div class="card-label">Entradas do Mês</div>
+        <div class="card-value positive" id="valEntradas">R$ 0,00</div>
+        <div class="card-badge positive" id="badgeEntradas">↑ Receitas</div>
+      </div>
+
+      <div class="card kpi-card" id="cardSaidas">
+        <div class="card-label">Saídas do Mês</div>
+        <div class="card-value negative" id="valSaidas">R$ 0,00</div>
+        <div class="card-badge negative" id="badgeSaidas">↓ Despesas</div>
+      </div>
+
+      <div class="card kpi-card" id="cardEconomia">
+        <div class="card-label">Economia do Mês</div>
+        <div class="card-value" id="valEconomia">R$ 0,00</div>
+        <div class="card-badge neutral" id="badgeEconomia">—</div>
+      </div>
+
+      <div class="card kpi-card meta-card" id="cardMeta">
+        <div class="card-label">Meta de Economia</div>
+        <div class="card-value" id="valMeta">0%</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressMeta" style="width:0%"></div>
+        </div>
+        <div class="progress-label">
+          <span id="labelEconomiaAtual">R$ 0,00</span>
+          <span id="labelMetaValor">Meta: R$ 0,00</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Charts ── -->
+    <section class="charts-grid" aria-label="Gráficos">
+
+      <div class="card chart-card chart-donut">
+        <div class="card-header">
+          <h2 class="card-title">Gastos por Categoria</h2>
+          <span class="card-subtitle" id="subtitleDonut">Este mês</span>
+        </div>
+        <div class="chart-wrap donut-wrap">
+          <canvas id="chartCategorias"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-card chart-line">
+        <div class="card-header">
+          <h2 class="card-title">Evolução Financeira</h2>
+          <span class="card-subtitle">Últimos 6 meses</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartEvolucao"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-card chart-bar">
+        <div class="card-header">
+          <h2 class="card-title">Comparação Mensal</h2>
+          <span class="card-subtitle">Entradas vs Saídas</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartComparacao"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Transactions table ── -->
+    <section class="card table-section" aria-label="Movimentações">
+
+      <div class="table-header">
+        <h2 class="card-title">Movimentações</h2>
+        <div class="table-controls">
+          <div class="search-wrap">
+            <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar movimentação…" />
+          </div>
+          <select id="filterTipo" class="filter-select">
+            <option value="">Todos os tipos</option>
+            <option value="Entrada">Entradas</option>
+            <option value="Saída">Saídas</option>
+          </select>
+          <select id="filterCategoria" class="filter-select">
+            <option value="">Todas as categorias</option>
+            <!-- Opções geradas dinamicamente em app.js a partir dos dados reais -->
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="mov-table" id="movTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-col="data">Data <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="descricao">Descrição <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="categoria">Categoria <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="tipo">Tipo <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="valor">Valor <span class="sort-icon">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="movTableBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+        <div class="table-empty" id="tableEmpty" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <p>Nenhuma movimentação encontrada</p>
+        </div>
+      </div>
+
+      <div class="table-footer">
+        <span class="table-count" id="tableCount">0 registros</span>
+        <div class="pagination" id="pagination"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════ FOOTER ══════════════════════════════ -->
+  <footer class="footer">
+    <span>Dashboard de Controle Financeiro &nbsp;·&nbsp; Desenvolvido por Geovana Datsch</span>
+    <span id="footerUpdate"></span>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
